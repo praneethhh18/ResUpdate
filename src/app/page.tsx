@@ -5,14 +5,14 @@ import { useState, useEffect, useTransition, useCallback, useMemo } from 'react'
 import { searchRecipes, getRecipeDetails, getTrendingRecipes, getSearchSuggestion } from '@/lib/actions';
 import { Recipe, RecipeSummary, AiChatMessage } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Search, Home as HomeIcon, BookOpen, Clock, MessageSquare, Moon, Sun, User, Utensils, Sparkles, Share } from 'lucide-react';
+import { Search, Home as HomeIcon, BookOpen, Clock, MessageSquare, Moon, Sun, User, Sparkles, Share, Workflow, Brain } from 'lucide-react';
 import { RecipeGrid } from '@/components/app/recipe-grid';
 import { RecipeDetailModal } from '@/components/app/recipe-detail-modal';
 import { useToast } from '@/hooks/use-toast';
 import { AiChatModal } from '@/components/app/ai-chat-modal';
 import { AiChatHistorySheet } from '@/components/app/ai-chat-history-sheet';
 import Image from 'next/image';
-import { askRecipeExpert } from '@/ai/flows/ask-recipe-expert-flow';
+import { askAI } from '@/lib/actions';
 import { useTheme } from 'next-themes';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -28,6 +28,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { ShareRecipeModal } from '@/components/app/share-recipe-modal';
 import { ContactUsModal } from '@/components/app/contact-us-modal';
 import { FaqModal } from '@/components/app/faq-modal';
+import { useRouter } from 'next/navigation';
 
 const enableAiSuggestions = process.env.NEXT_PUBLIC_ENABLE_AI_SUGGESTIONS === 'true';
 
@@ -154,6 +155,7 @@ const getLocalStorageKeys = (userId: string | undefined) => {
 };
 
 export default function HomePage() {
+  const router = useRouter();
   const { user } = useUser();
   const [allRecipes, setAllRecipes] = useState<(RecipeSummary | Recipe)[]>([]);
   const [filteredRecipes, setFilteredRecipes] = useState<(RecipeSummary | Recipe)[]>([]);
@@ -166,6 +168,7 @@ export default function HomePage() {
   const [pageMessage, setPageMessage] = useState('Discover delicious recipes from around the world.');
   const [isAiChatModalOpen, setIsAiChatModalOpen] = useState(false);
   const [currentRecipeForAi, setCurrentRecipeForAi] = useState<Recipe | null>(null);
+  const [aiChatContextLabel, setAiChatContextLabel] = useState<string | undefined>(undefined);
   const [hasSearched, setHasSearched] = useState(false);
   
   const [aiChatHistory, setAiChatHistory] = useState<AiChatMessage[][]>([]);
@@ -434,28 +437,31 @@ export default function HomePage() {
     });
   };
   
-  const handleAiChatClick = async (recipeSummary: RecipeSummary | Recipe) => {
-    let fullRecipe: Recipe | null = null;
+    const handleAiChatClick = async (recipeSummary: RecipeSummary | Recipe) => {
     if ('instructions' in recipeSummary) {
-        fullRecipe = recipeSummary;
-    } else {
-        startTransition(async () => {
-            fullRecipe = await getRecipeDetails(recipeSummary.id, recipeSummary.source);
-            if (fullRecipe) {
-                setCurrentRecipeForAi(fullRecipe);
-                setIsAiChatModalOpen(true);
-            } else {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not load recipe details to chat.' });
-            }
-        });
-        return; 
+      setCurrentRecipeForAi(recipeSummary);
+      setAiChatContextLabel(recipeSummary.name);
+      setIsAiChatModalOpen(true);
+      return;
     }
-  
-    if (fullRecipe) {
-        setCurrentRecipeForAi(fullRecipe);
-        setIsAiChatModalOpen(true);
-    }
-  };
+
+    startTransition(async () => {
+      try {
+        const fullRecipe = await getRecipeDetails(recipeSummary.id, recipeSummary.source);
+        if (fullRecipe) {
+          setCurrentRecipeForAi(fullRecipe);
+          setAiChatContextLabel(fullRecipe.name);
+          setIsAiChatModalOpen(true);
+        } else {
+          toast({ variant: 'destructive', title: 'Error', description: 'Could not load recipe details to chat.' });
+        }
+      } catch (error) {
+        if (error instanceof Error) {
+          toast({ variant: 'destructive', title: 'Error', description: error.message });
+        }
+      }
+    });
+    };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -492,6 +498,24 @@ export default function HomePage() {
             description: "You must be signed in to share a recipe.",
         });
     }
+  };
+
+  const handleOpenGeneralAiChat = () => {
+    router.push('/explore');
+  };
+
+  const handleOpenLangChainLab = () => {
+    router.push('/langchain');
+  };
+
+  const handleOpenSmartChef = () => {
+    router.push('/smart');
+  };
+
+  const handleCloseAiChat = () => {
+    setIsAiChatModalOpen(false);
+    setCurrentRecipeForAi(null);
+    setAiChatContextLabel(undefined);
   };
 
 
@@ -581,6 +605,18 @@ export default function HomePage() {
                     <h1 className="text-2xl font-bold font-headline">Dish Directory</h1>
                 </div>
                 <div className="flex items-center gap-1 sm:gap-2">
+                  <Button onClick={handleOpenGeneralAiChat} size="sm" className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Sparkles className="w-4 h-4" />
+                    What&apos;s on your mind?
+                  </Button>
+                  <Button onClick={handleOpenSmartChef} variant="outline" size="sm" className="inline-flex items-center gap-2 whitespace-nowrap hidden lg:inline-flex">
+                    <Brain className="w-4 h-4" />
+                    Smart Chef
+                  </Button>
+                  <Button onClick={handleOpenLangChainLab} variant="secondary" size="sm" className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Workflow className="w-4 h-4" />
+                    LangChain Lab
+                  </Button>
                     <Button onClick={handleShareClick} variant="ghost" className="hidden sm:inline-flex items-center gap-2">
                         <Share className="w-4 h-4"/>
                         Share Recipe
@@ -704,9 +740,10 @@ export default function HomePage() {
       
       <AiChatModal
         isOpen={isAiChatModalOpen}
-        onClose={() => setIsAiChatModalOpen(false)}
+        onClose={handleCloseAiChat}
         recipe={currentRecipeForAi}
-        askAiFunction={askRecipeExpert}
+        contextLabel={aiChatContextLabel}
+        askAiFunction={askAI}
         onSaveChat={handleSaveChat}
       />
 

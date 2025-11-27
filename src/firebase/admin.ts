@@ -3,9 +3,26 @@
 import { getApp, getApps, initializeApp, cert, type AppOptions } from 'firebase-admin/app';
 import type { ServiceAccount } from 'firebase-admin';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 let cachedFirestore: Firestore | null = null;
 let initAttempted = false;
+
+function sanitizeBucketName(bucket?: string): string | undefined {
+  if (!bucket) {
+    return undefined;
+  }
+
+  const trimmed = bucket.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  const withoutScheme = trimmed.startsWith('gs://') ? trimmed.slice(5) : trimmed;
+  return withoutScheme.endsWith('.firebasestorage.app')
+    ? withoutScheme.replace('.firebasestorage.app', '.appspot.com')
+    : withoutScheme;
+}
 
 function parseServiceAccount(): ServiceAccount | undefined {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
@@ -62,13 +79,24 @@ function initializeAdminApp(): Firestore | null {
       return null;
     }
 
-    const options: AppOptions = { credential: cert(serviceAccount), projectId };
+    const bucketFromEnv = sanitizeBucketName(
+      process.env.FIREBASE_STORAGE_BUCKET ?? process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    );
+    const storageBucket = bucketFromEnv ?? `${projectId}.appspot.com`;
+
+    const options: AppOptions = { credential: cert(serviceAccount), projectId, storageBucket };
 
     if (!getApps().length) {
       initializeApp(options);
     }
 
     cachedFirestore = getFirestore(getApp());
+    // Warm up storage singleton so later calls to getAdminStorage() succeed without extra configuration.
+    try {
+      getStorage();
+    } catch (error) {
+      console.warn('Firebase Admin storage initialization warning:', error);
+    }
     return cachedFirestore;
   } catch (error) {
     console.error('Failed to initialize Firebase Admin SDK', error);

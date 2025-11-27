@@ -124,3 +124,41 @@ export interface AiChatMessage {
   text: string;
   recipeName?: string;
 }
+
+export interface RagRecipe {
+  id: string;
+  name: string;
+  description?: string;
+  instructions: string;
+  ingredients: Ingredient[];
+  imageUrl?: string;
+  category?: string;
+  area?: string;
+  tags?: string[];
+  source?: RecipeSource;
+}
+
+export interface RagResponse {
+  answer: string;
+  recipes: RagRecipe[];
+  meta?: Record<string, unknown>;
+}
+
+export type LangChainContextSource = 'note' | 'url';
+
+export interface LangChainContextInput {
+  label: string;
+  content: string;
+  sourceType: LangChainContextSource;
+  url?: string;
+}
+
+export type SmartChefStrategy = 'rag' | 'langchain' | 'generative';
+
+export interface SmartChefResult extends RagResponse {
+  strategy: SmartChefStrategy;
+  rationale: string;
+  signals?: Record<string, string | number | boolean>;
+  attempts?: SmartChefStrategy[];
+  fallbackNotes?: string[];
+}

@@ -2,7 +2,7 @@
 'use client';
 
 import { AuthProvider } from "@/components/app/auth-provider";
-import { FirebaseProvider, firebaseApp, auth, firestore } from "@/firebase";
+import { FirebaseProvider } from "@/firebase";
 import React from "react";
 
 interface AppProviderProps {
@@ -11,14 +11,10 @@ interface AppProviderProps {
 
 export function AppProvider({ children }: AppProviderProps) {
     return (
-        <FirebaseProvider
-            firebaseApp={firebaseApp}
-            auth={auth}
-            firestore={firestore}
-        >
+        <FirebaseProvider>
             <AuthProvider>
                 {children}
             </AuthProvider>
         </FirebaseProvider>
-    )
+    );
 }
