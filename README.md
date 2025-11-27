@@ -100,7 +100,7 @@ Create a `.env` based on `.env.example` and provide values for:
 - **Observability:** both Explore AI and LangChain Lab surface metadata (similarity scores, source flags, fallback usage) so behaviour is explainable.
  
 
-## Next improvements (talking points)
+## Next improvements
 - Ingest more proprietary recipes into Supabase to reduce reliance on MealDB. (as per now Supabase has very less recipe data so it may fail with some names; to make it more smart, we have to keep on updating more data to the DB)
 - Add chat-style memory so LangChain can respect previous turns.
 - Track Gemini token spend for ops visibility.
