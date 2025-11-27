@@ -85,7 +85,7 @@ This flow delivers answers that balance creativity and accuracy: LangChain shape
 **To improve this:**
 - Ingest more proprietary or curated recipe data into Supabase so embeddings cover popular and diverse dishes.
 - Refresh and re-generate embeddings whenever new content is added to maintain strong recall and retrieval accuracy.
-- When users submit recipes through the “Share recipe” flow, those entries get stored in Supabase. Once you run the embedding job on the new records, the vector store grows and future RAG searches have more material to match against—so recommendations improve over time.
+- When users submit recipes through the “Share recipe” flow, those entries get stored in Supabase. Once you run the embedding job on the new records, the vector store grows and future RAG searches have more material to match against so recommendations improve over time.
 
 
 ## Technology stack
