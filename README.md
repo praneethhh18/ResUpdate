@@ -80,6 +80,13 @@ This flow delivers answers that balance creativity and accuracy: LangChain shape
 - Converted recipe csv file to `supabase-ready-recipes.json` which holds the recipe entries in the structure expected for loading into Supabase.
 - **RAG with Supabase:** It send the cleaned question to Supabase’s match_recipes function. Supabase looks up the closest recipe embeddings and returns the most relevant snippets. If it can’t find anything, we fall back to TheMealDB so the user still gets results.
 - **LangChain with Supabase:** LangChain rewrites the user’s question (and merges any custom context), then hands that structured query to the Supabase retriever. So LangChain shapes the search terms; Supabase actually performs the vector lookup that powers the RAG step.
+- **NOTE**: Supabase currently holds only a small recipe set, so the vector search may not always find strong matches. As a result, RAG sometimes falls back to MealDB or produces limited answers.
+
+**To improve this:**
+- Ingest more proprietary or curated recipe data into Supabase so embeddings cover popular and diverse dishes.
+- Refresh and re-generate embeddings whenever new content is added to maintain strong recall and retrieval accuracy.
+- When users submit recipes through the “Share recipe” flow, those entries get stored in Supabase. Once you run the embedding job on the new records, the vector store grows and future RAG searches have more material to match against—so recommendations improve over time.
+
 
 ## Technology stack
 - **Frontend:** Next.js 14, React Server Components, Tailwind CSS, shadcn/ui.
