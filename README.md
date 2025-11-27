@@ -76,6 +76,11 @@ This flow delivers answers that balance creativity and accuracy: LangChain shape
 - `src/app/langchain/page.tsx` (LangChain Lab) exposes controls for adding custom context and shows the diagnostics emitted by the rewrite + retrieval stages.
 - `src/ai/flows/rag-flow.ts` contains the fallback logic and metadata annotations used across the UI.
 
+## Supabase Database
+- Converted recipe csv file to `supabase-ready-recipes.json` which holds the recipe entries in the structure expected for loading into Supabase.
+- **RAG with Supabase:** It send the cleaned question to Supabase’s match_recipes function. Supabase looks up the closest recipe embeddings and returns the most relevant snippets. If it can’t find anything, we fall back to TheMealDB so the user still gets results.
+- **LangChain with Supabase:** LangChain rewrites the user’s question (and merges any custom context), then hands that structured query to the Supabase retriever. So LangChain shapes the search terms; Supabase actually performs the vector lookup that powers the RAG step.
+
 ## Technology stack
 - **Frontend:** Next.js 14, React Server Components, Tailwind CSS, shadcn/ui.
 - **AI:** Google Gemini via Genkit, LangChain custom orchestration.
