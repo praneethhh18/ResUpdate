@@ -98,10 +98,12 @@ Create a `.env` based on `.env.example` and provide values for:
 - **RAG reliability:** Supabase now stores embeddings; the MealDB fallback ensures common dishes like “chicken tikka masala” always return a result.
 - **Stack simplification:** removing Firebase Auth reduced duplication—Supabase handles storage, vector search, and server-side access.
 - **Observability:** both Explore AI and LangChain Lab surface metadata (similarity scores, source flags, fallback usage) so behaviour is explainable.
-
+ 
 
 ## Next improvements (talking points)
-- Ingest more proprietary recipes into Supabase to reduce reliance on MealDB.
+- Ingest more proprietary recipes into Supabase to reduce reliance on MealDB. (as per now Supabase has very less recipe data so it may fail with some names; to make it more smart, we have to keep on updating more data to the DB)
 - Add chat-style memory so LangChain can respect previous turns.
 - Track Gemini token spend for ops visibility.
+- To improve the RAG and LangChain, we will enhance document chunking, optimize prompt templates, and refine the retrieval flow to deliver more accurate, context-aware, and structured responses.
+
 
